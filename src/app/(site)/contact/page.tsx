@@ -4,12 +4,13 @@ import { AutoVideo } from "@/components/site/AutoVideo";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
 import { getServices, getSettings } from "@/lib/data";
+import { breadcrumbs, graph, organization, webPage } from "@/lib/seo";
 import { cn, instagramUrl, posterFor, telUrl, whatsappUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Contact",
+  title: "Contact Us: Start a Project",
   description:
-    "Start a project with Traffix Media. Tell us about your brand — video production, brand films, photo shoots, campaigns, social media or event coverage.",
+    "Start a project with Traffix Media. WhatsApp, call or send a brief for video production, photo shoots, social media, influencer marketing or events.",
   alternates: { canonical: "/contact" },
 };
 
@@ -45,6 +46,7 @@ export default async function ContactPage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph(webPage("ContactPage", "/contact", "Contact Traffix Media"), organization(settings, { services }), breadcrumbs([["Contact", "/contact"]])) }} />
       <section className="px-3 pt-3 pb-20 md:px-5 md:pb-28">
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 overflow-hidden rounded-[2.5rem] bg-ink lg:grid-cols-[1fr_1.15fr]">
           {/* ---------- Left: dark panel with reel ---------- */}

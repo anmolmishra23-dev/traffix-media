@@ -257,6 +257,11 @@ alter table public.testimonials add column if not exists project_id uuid referen
 alter table public.site_settings add column if not exists about_closing text;
 alter table public.site_settings add column if not exists highlights_heading text;
 alter table public.site_settings add column if not exists highlights_intro text;
+-- SEO (Admin → Site settings → Google & SEO)
+alter table public.site_settings add column if not exists meta_title text;            -- home page title in Google
+alter table public.site_settings add column if not exists meta_description text;      -- default description in Google
+alter table public.site_settings add column if not exists google_verification text;   -- Search Console HTML-tag code
+alter table public.site_settings add column if not exists ga_id text;                 -- Google Analytics 4 measurement ID (G-…)
 
 alter table public.team_members   enable row level security;
 alter table public.about_sections enable row level security;

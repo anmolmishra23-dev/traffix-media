@@ -9,6 +9,7 @@ import { CtaBand } from "@/components/site/CtaBand";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { Reveal } from "@/components/site/Reveal";
 import { ReelCard } from "@/components/site/ReelCard";
+import { ORG_ID, breadcrumbs, graph } from "@/lib/seo";
 import { ReelVideo } from "@/components/site/ReelVideo";
 import { SlideRail } from "@/components/site/SlideRail";
 import { YouTubeReel } from "@/components/site/YouTubeReel";
@@ -26,7 +27,7 @@ const absolute = (src: string) => (src.startsWith("/") ? `${SITE_URL}${src}` : s
 function describe(p: NonNullable<Awaited<ReturnType<typeof getProjectBySlug>>>) {
   return (
     p.summary ??
-    `${p.title} — ${p.category?.name ?? "brand"} work by ${SITE_NAME}, a creative marketing and video production company.`
+    `Reels, creatives and campaigns by Traffix Media for ${p.title}${p.category ? ` (${p.category.name})` : ""}. Creative marketing and video production in India.`
   );
 }
 
@@ -35,16 +36,17 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   const project = await getProjectBySlug(slug);
   if (!project) return { title: "Project not found" };
   const description = describe(project);
+  // share image: cover → first creative / reel poster → logo → the site's default card
+  const image = coverOf(project) ?? project.logo_url ?? "/opengraph-image";
+  // kept under ~60 characters with the " | Traffix Media" suffix, so Google shows it in full
+  const withIndustry = `${project.title}: ${project.category ? `${project.category.name} ` : ""}Reels & Campaigns`;
+  const title = project.showcase ? project.title : withIndustry.length <= 44 ? withIndustry : `${project.title}: Reels & Campaigns`;
   return {
-    title: `${project.title}${project.category ? ` — ${project.category.name}` : ""}`,
+    title,
     description,
     alternates: { canonical: `/work/${project.slug}` },
-    openGraph: {
-      title: `${project.title} | ${SITE_NAME}`,
-      description,
-      url: `/work/${project.slug}`,
-      ...(project.cover_image_url ? { images: [{ url: absolute(project.cover_image_url) }] } : {}),
-    },
+    openGraph: { type: "article", title: `${title} | ${SITE_NAME}`, description, url: `/work/${project.slug}`, images: [{ url: absolute(image), alt: project.title }] },
+    twitter: { card: "summary_large_image", title: `${title} | ${SITE_NAME}`, description, images: [absolute(image)] },
   };
 }
 
@@ -82,20 +84,31 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
     project.category && { value: project.category.name, label: "Industry", small: true },
   ].filter(Boolean) as { value: string; label: string; small?: boolean }[];
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    name: project.title,
-    description: describe(project),
-    url: `${SITE_URL}/work/${project.slug}`,
-    genre: project.category?.name,
-    creator: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-    ...(project.cover_image_url ? { image: absolute(project.cover_image_url) } : {}),
-  };
+  const jsonLd = graph(
+    {
+      "@type": "CreativeWork",
+      "@id": `${SITE_URL}/work/${project.slug}#work`,
+      name: `${project.title} by ${SITE_NAME}`,
+      headline: project.title,
+      description: describe(project),
+      url: `${SITE_URL}/work/${project.slug}`,
+      ...(project.category ? { genre: project.category.name, keywords: [project.category.name, "video production", "creative marketing", "reels"].join(", ") } : {}),
+      creator: { "@id": ORG_ID },
+      publisher: { "@id": ORG_ID },
+      about: { "@type": "Brand", name: project.title, ...(project.logo_url ? { logo: absolute(project.logo_url) } : {}) },
+      ...(images.length || coverOf(project) ? { image: (images.length ? images.slice(0, 6) : [coverOf(project)!]).map(absolute) } : {}),
+      ...(project.updated_at ? { dateModified: project.updated_at } : {}),
+      inLanguage: "en-IN",
+    },
+    breadcrumbs([
+      ["Work", "/work"],
+      [project.title, `/work/${project.slug}`],
+    ]),
+  );
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
 
       {/* ---------- Hero ---------- */}
       <section className="relative overflow-hidden px-5 pt-8 pb-20 md:px-8 md:pt-12 md:pb-28">

@@ -22,6 +22,10 @@ export const fallbackSettings: SiteSettings = {
   about_closing: "Traffix Media. Creating with purpose. Growing with brands.",
   highlights_heading: "The work speaks",
   highlights_intro: "We take client relationships and the quality of our work seriously.",
+  meta_title: null,
+  meta_description: null,
+  google_verification: null,
+  ga_id: null,
 };
 
 const categoryList: [string, string][] = [

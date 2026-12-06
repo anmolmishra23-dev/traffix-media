@@ -7,13 +7,14 @@ import { BtsWall } from "@/components/site/BtsWall";
 import { CtaBand } from "@/components/site/CtaBand";
 import { Reveal } from "@/components/site/Reveal";
 import { Spotlight } from "@/components/site/Spotlight";
-import { getAboutSections, getHighlights, getProjects, getSettings, getTeam } from "@/lib/data";
+import { getAboutSections, getHighlights, getProjects, getServices, getSettings, getTeam } from "@/lib/data";
+import { breadcrumbs, graph, organization, webPage } from "@/lib/seo";
 import { cn, initials, mediaUrl, posterFor } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
   return {
-    title: "About",
+    title: "About Us: The Team Behind Traffix Media",
     description: settings.about_body?.split(/\n{2,}/)[0]?.slice(0, 155) ?? "About Traffix Media.",
     alternates: { canonical: "/about" },
   };
@@ -22,12 +23,13 @@ export async function generateMetadata(): Promise<Metadata> {
 const paragraphs = (text: string | null) => (text ?? "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 
 export default async function AboutPage() {
-  const [settings, projects, sections, highlights, team] = await Promise.all([
+  const [settings, projects, sections, highlights, team, services] = await Promise.all([
     getSettings(),
     getProjects(),
     getAboutSections(),
     getHighlights(),
     getTeam(),
+    getServices(),
   ]);
 
   const intro = paragraphs(settings.about_body);
@@ -41,6 +43,7 @@ export default async function AboutPage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph(webPage("AboutPage", "/about", "About Traffix Media", intro[0]), organization(settings, { services, team }), breadcrumbs([["About", "/about"]])) }} />
       {/* ---------- Hero ---------- */}
       <section className="px-3 pt-2 md:px-5">
         <div className="relative isolate overflow-hidden rounded-[2rem] bg-maroon-deep px-5 pt-14 pb-20 text-cream md:rounded-[2.5rem] md:px-8 md:pt-24 md:pb-28">

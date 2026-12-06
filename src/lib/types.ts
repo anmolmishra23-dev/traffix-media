@@ -26,6 +26,7 @@ export type Project = {
   reels: string[];
   /** A collection of work (e.g. event reels) rather than a client brand: left out of the brand lists. */
   showcase: boolean;
+  updated_at?: string;
   published: boolean;
   sort_order: number;
   category?: (Pick<Category, "id" | "name" | "slug"> & { sort_order?: number }) | null;
@@ -107,4 +108,11 @@ export type SiteSettings = {
   about_closing: string | null;
   highlights_heading: string | null;
   highlights_intro: string | null;
+  /** SEO: home page title and default description shown in Google. */
+  meta_title: string | null;
+  meta_description: string | null;
+  /** Google Search Console verification code (the content="…" of its HTML tag). */
+  google_verification: string | null;
+  /** Google Analytics 4 measurement ID, e.g. G-XXXXXXX. Empty = no analytics. */
+  ga_id: string | null;
 };

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, DM_Sans } from "next/font/google";
+import { getSettings } from "@/lib/data";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/utils";
 import "./globals.css";
 
@@ -14,22 +16,25 @@ const body = DM_Sans({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: `${SITE_NAME} — Creative Marketing & Video Production`,
-    template: `%s | ${SITE_NAME}`,
-  },
-  description:
-    "Traffix Media is a creative marketing and video production company. Brand films, ad films, reels, event coverage and campaigns for real estate, hospitality, lifestyle, F&B, tech and more. Be seen. Be known.",
-  applicationName: SITE_NAME,
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    locale: "en_IN",
-  },
-  twitter: { card: "summary_large_image" },
-};
+// Titles, descriptions and Google verification come from Admin → Site settings → Google & SEO.
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings();
+  const description = settings.meta_description || DEFAULT_DESCRIPTION;
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: settings.meta_title || DEFAULT_TITLE, template: `%s | ${SITE_NAME}` },
+    description,
+    applicationName: SITE_NAME,
+    authors: [{ name: SITE_NAME, url: SITE_URL }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
+    formatDetection: { telephone: true, email: true },
+    openGraph: { type: "website", siteName: SITE_NAME, locale: "en_IN", description },
+    twitter: { card: "summary_large_image", description },
+    robots: { index: true, follow: true, googleBot: { "max-image-preview": "large", "max-video-preview": -1, "max-snippet": -1 } },
+    ...(settings.google_verification ? { verification: { google: settings.google_verification } } : {}),
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#6a1a23",
@@ -37,7 +42,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable}`}>
+    <html lang="en-IN" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable}`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

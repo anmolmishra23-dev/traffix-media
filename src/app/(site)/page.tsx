@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, HeartBubble } from "@/components/icons";
@@ -10,7 +11,10 @@ import { ServiceTile } from "@/components/site/ServiceTile";
 import { Spotlight } from "@/components/site/Spotlight";
 import { TestimonialSlider } from "@/components/site/TestimonialSlider";
 import { getProjects, getProjectsByCategory, getServices, getSettings, getTestimonials } from "@/lib/data";
-import { SITE_NAME, SITE_URL, cn, coverOf, instagramUrl, mediaUrl } from "@/lib/utils";
+import { DEFAULT_TITLE, graph, organization, webPage, website } from "@/lib/seo";
+import { cn, coverOf, mediaUrl } from "@/lib/utils";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const [settings, projects, groups, services, testimonials] = await Promise.all([
@@ -27,21 +31,14 @@ export default async function HomePage() {
   const brands = settings.stat_brands || `${projects.length}+`;
   const industries = settings.stat_industries || `${groups.length}+`;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: SITE_NAME,
-    url: SITE_URL,
-    logo: `${SITE_URL}/brand/logo-circle.png`,
-    slogan: settings.tagline ?? undefined,
-    email: settings.email ?? undefined,
-    telephone: settings.phone ?? undefined,
-    sameAs: [instagramUrl(settings.instagram)].filter(Boolean),
-  };
-
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: graph(organization(settings, { services }), website(), webPage("WebPage", "/", settings.meta_title || DEFAULT_TITLE, settings.meta_description)),
+        }}
+      />
 
       {/* ---------- Hero ---------- */}
       {/* colour panel over a drifting wall of behind-the-scenes clips; the light follows the cursor and changes colour */}

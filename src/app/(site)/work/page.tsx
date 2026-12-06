@@ -3,19 +3,22 @@ import { CtaBand } from "@/components/site/CtaBand";
 import { Reveal } from "@/components/site/Reveal";
 import { WorkGrid } from "@/components/site/WorkGrid";
 import { getCategories, getProjects, getSettings } from "@/lib/data";
+import { breadcrumbs, graph, projectList, webPage } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Our Work",
+  title: "Our Work: Brand Films, Reels & Campaigns",
   description:
-    "Campaigns, content and influencer marketing by Traffix Media for brands in real estate, events, lifestyle, F&B, technology, fitness and more.",
+    "Reels, brand films, photo shoots and campaigns by Traffix Media for 50+ brands in real estate, lifestyle, F&B, tech, events and more.",
   alternates: { canonical: "/work" },
 };
 
 export default async function WorkPage() {
   const [categories, projects, settings] = await Promise.all([getCategories(), getProjects(), getSettings()]);
 
+  const brands = projects.filter((p) => !p.showcase);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph(webPage("CollectionPage", "/work", "Our Work | Traffix Media"), breadcrumbs([["Work", "/work"]]), projectList(brands)) }} />
       <section className="px-5 pt-10 pb-24 md:px-8 md:pt-16">
         <div className="mx-auto max-w-7xl">
           <Reveal>
