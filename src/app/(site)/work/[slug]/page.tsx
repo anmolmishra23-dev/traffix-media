@@ -398,7 +398,6 @@ function HeroStack({ project, images }: { project: Project; images: string[] }) 
 function Phone({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative aspect-[9/19] w-full overflow-hidden rounded-[2.2rem] border-[6px] border-[#141012] bg-black shadow-2xl shadow-black/40">
-      <span aria-hidden="true" className="absolute top-2 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-[#141012]" />
       <div className="absolute inset-0">{children}</div>
     </div>
   );
