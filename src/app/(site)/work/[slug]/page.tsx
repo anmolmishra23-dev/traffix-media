@@ -11,6 +11,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { ReelCard } from "@/components/site/ReelCard";
 import { ReelVideo } from "@/components/site/ReelVideo";
 import { SlideRail } from "@/components/site/SlideRail";
+import { YouTubeReel } from "@/components/site/YouTubeReel";
 import { getProjectBySlug, getProjects } from "@/lib/data";
 import { SITE_NAME, SITE_URL, cn, coverOf, initials, mediaUrl, toEmbedUrl } from "@/lib/utils";
 
@@ -217,14 +218,18 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
                 ) : (
                   <Reveal as="li" key={url} delay={i * 100} className="w-[62vw] max-w-[280px] shrink-0 snap-center sm:w-[240px]">
                     <Phone>
-                      <iframe
-                        src={`${embed!.src}?rel=0&playsinline=1&modestbranding=1`}
-                        title={`${project.title} reel ${i + 1}`}
-                        loading="lazy"
-                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                        allowFullScreen
-                        className="h-full w-full"
-                      />
+                      {embed!.src.includes("youtube.com/embed/") ? (
+                        <YouTubeReel id={embed!.src.split("/embed/")[1]} title={`${project.title} reel ${i + 1}`} />
+                      ) : (
+                        <iframe
+                          src={embed!.src}
+                          title={`${project.title} reel ${i + 1}`}
+                          loading="lazy"
+                          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                          allowFullScreen
+                          className="h-full w-full"
+                        />
+                      )}
                     </Phone>
                   </Reveal>
                 ),
