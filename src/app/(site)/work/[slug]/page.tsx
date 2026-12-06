@@ -9,9 +9,10 @@ import { CtaBand } from "@/components/site/CtaBand";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { Reveal } from "@/components/site/Reveal";
 import { ReelCard } from "@/components/site/ReelCard";
+import { ReelVideo } from "@/components/site/ReelVideo";
 import { SlideRail } from "@/components/site/SlideRail";
 import { getProjectBySlug, getProjects } from "@/lib/data";
-import { SITE_NAME, SITE_URL, cn, coverOf, initials, mediaUrl, posterFor, toEmbedUrl } from "@/lib/utils";
+import { SITE_NAME, SITE_URL, cn, coverOf, initials, mediaUrl, toEmbedUrl } from "@/lib/utils";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -199,15 +200,14 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
                 </p>
                 <h2 className="font-display mt-3 text-4xl font-black tracking-tight uppercase md:text-6xl">Made to be watched</h2>
               </div>
-              <p className="max-w-sm text-cream/60">Short-form video made by Traffix Media for {project.title}. Tap any reel to play it with sound.</p>
+              <p className="max-w-sm text-cream/60">Short-form video made by Traffix Media for {project.title}. Tap a reel to watch it with sound.</p>
             </Reveal>
             <ul className="mt-14 flex snap-x snap-mandatory items-start gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:[&>li:first-child]:ml-auto md:[&>li:last-child]:mr-auto">
               {reels.map(({ url, embed }, i) =>
                 embed!.src.includes("instagram.com") ? (
-                  <Reveal as="li" key={url} delay={i * 100} className="w-[min(82vw,326px)] shrink-0 snap-center">
+                  <Reveal as="li" key={url} delay={i * 100} className="w-[62vw] max-w-[280px] shrink-0 snap-center sm:w-[240px]">
                     <ReelCard
                       url={url}
-                      embedSrc={embed!.src}
                       title={project.title}
                       index={i}
                       image={images.length ? images[i % images.length] : coverOf(project)}
@@ -232,7 +232,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
               {videos.map((src, i) => (
                 <Reveal as="li" key={src} delay={(reels.length + i) * 100} className="w-[62vw] max-w-[280px] shrink-0 snap-center sm:w-[240px]">
                   <Phone>
-                    <AutoVideo src={src} poster={posterFor(src)} label={`${project.title} reel ${i + 1}`} />
+                    <ReelVideo src={src} label={`${project.title} reel ${i + 1}`} />
                   </Phone>
                 </Reveal>
               ))}
