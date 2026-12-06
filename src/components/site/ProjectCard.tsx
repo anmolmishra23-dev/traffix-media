@@ -60,6 +60,16 @@ export function ProjectCard({
         ) : (
           <div className="absolute inset-0 flex flex-col justify-between p-6">
             <HeartBubble className="size-9 opacity-80 transition duration-500 group-hover:-translate-y-1 group-hover:rotate-[-8deg]" />
+            {/* no photo yet: the brand's logo badge */}
+            {project.logo_url && (
+              <Image
+                src={mediaUrl(project.logo_url)}
+                alt=""
+                width={240}
+                height={100}
+                className="absolute top-1/2 left-1/2 h-auto max-h-24 w-auto max-w-[70%] -translate-x-1/2 -translate-y-[60%] rounded-2xl shadow-2xl shadow-black/30 transition duration-500 group-hover:scale-105"
+              />
+            )}
             <span
               aria-hidden="true"
               className="font-display pointer-events-none absolute -right-3 -bottom-8 text-[9rem] leading-none font-black tracking-tighter opacity-[0.12] transition duration-700 group-hover:scale-110"
@@ -69,7 +79,7 @@ export function ProjectCard({
           </div>
         )}
 
-        {(project.video_url || project.videos?.length > 0) && (
+        {(project.video_url || project.videos?.length > 0 || project.reels?.length > 0) && (
           <span className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-cream/90 px-3 py-1 text-xs font-semibold text-maroon">
             <PlayIcon className="size-3" /> Video
           </span>

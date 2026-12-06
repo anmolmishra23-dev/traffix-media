@@ -8,6 +8,7 @@ import { AutoVideo } from "@/components/site/AutoVideo";
 import { CtaBand } from "@/components/site/CtaBand";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { Reveal } from "@/components/site/Reveal";
+import { ReelCard } from "@/components/site/ReelCard";
 import { SlideRail } from "@/components/site/SlideRail";
 import { getProjectBySlug, getProjects } from "@/lib/data";
 import { SITE_NAME, SITE_URL, cn, coverOf, initials, mediaUrl, posterFor, toEmbedUrl } from "@/lib/utils";
@@ -51,7 +52,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
   if (!project) notFound();
 
   const embed = toEmbedUrl(project.video_url);
-  const hasMedia = (p: Project) => Boolean(coverOf(p) || p.videos.length);
+  const hasMedia = (p: Project) => Boolean(coverOf(p) || p.videos.length || p.reels?.length);
   const related = all
     .filter((p) => p.id !== project.id && p.category_id === project.category_id)
     .sort((a, b) => Number(hasMedia(b)) - Number(hasMedia(a)))
@@ -64,6 +65,9 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
     ...project.gallery,
   ];
   const videos = project.videos;
+  // Instagram / YouTube reels (Admin → project → Reels), embedded with the platforms' own players
+  const reels = (project.reels ?? []).map((url) => ({ url, embed: toEmbedUrl(url) })).filter((r) => r.embed);
+  const reelCount = videos.length + reels.length;
 
   // Next case study (prefer ones that have media)
   const others = all.filter((p) => p.id !== project.id);
@@ -72,7 +76,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
     [...all.slice(pos + 1), ...all.slice(0, pos)].find((p) => coverOf(p) || p.videos.length) ?? others[0] ?? null;
 
   const facts = [
-    videos.length > 0 && { value: String(videos.length), label: videos.length === 1 ? "Reel" : "Reels" },
+    reelCount > 0 && { value: String(reelCount), label: reelCount === 1 ? "Reel" : "Reels" },
     project.category && { value: project.category.name, label: "Industry", small: true },
   ].filter(Boolean) as { value: string; label: string; small?: boolean }[];
 
@@ -114,9 +118,13 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
 
             <div className="mt-8 flex items-center gap-4">
               {project.logo_url ? (
-                <span className="flex h-20 min-w-20 items-center justify-center rounded-2xl bg-ink px-5">
-                  <Image src={mediaUrl(project.logo_url)} alt={`${project.title} logo`} width={200} height={80} className="h-12 w-auto max-w-[170px] object-contain brightness-0 invert" />
-                </span>
+                <Image
+                  src={mediaUrl(project.logo_url)}
+                  alt={`${project.title} logo`}
+                  width={240}
+                  height={100}
+                  className="h-16 w-auto max-w-[220px] rounded-2xl object-contain shadow-lg shadow-ink/15 ring-1 ring-ink/5 md:h-20"
+                />
               ) : (
                 <span className="font-display flex size-16 items-center justify-center rounded-2xl bg-ink text-xl font-black text-cream">
                   {initials(project.title)}
@@ -147,8 +155,8 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
             )}
 
             <div className="mt-10 flex flex-wrap gap-4">
-              {images.length > 0 && (
-                <a href="#creatives" className="group inline-flex items-center gap-3 rounded-full bg-maroon px-7 py-4 font-semibold text-cream transition hover:bg-maroon-deep">
+              {(images.length > 0 || reelCount > 0) && (
+                <a href={reelCount > 0 ? "#reels" : "#creatives"} className="group inline-flex items-center gap-3 rounded-full bg-maroon px-7 py-4 font-semibold text-cream transition hover:bg-maroon-deep">
                   See the work <ArrowUpRight className="size-5 rotate-90 transition group-hover:rotate-[135deg]" />
                 </a>
               )}
@@ -181,8 +189,8 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
       )}
 
       {/* ---------- Reels ---------- */}
-      {videos.length > 0 && (
-        <section className="bg-ink px-5 py-20 text-cream md:px-8 md:py-28">
+      {reelCount > 0 && (
+        <section id="reels" className="scroll-mt-20 bg-ink px-5 py-20 text-cream md:px-8 md:py-28">
           <div className="mx-auto max-w-7xl">
             <Reveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div>
@@ -191,11 +199,38 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
                 </p>
                 <h2 className="font-display mt-3 text-4xl font-black tracking-tight uppercase md:text-6xl">Made to be watched</h2>
               </div>
-              <p className="max-w-sm text-cream/60">Short-form video shot and edited by Traffix Media for {project.title}.</p>
+              <p className="max-w-sm text-cream/60">Short-form video made by Traffix Media for {project.title}. Tap any reel to play it with sound.</p>
             </Reveal>
-            <ul className="mt-14 flex snap-x snap-mandatory justify-start gap-6 overflow-x-auto pb-4 [scrollbar-width:none] md:justify-center [&::-webkit-scrollbar]:hidden">
+            <ul className="mt-14 flex snap-x snap-mandatory items-start gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:[&>li:first-child]:ml-auto md:[&>li:last-child]:mr-auto">
+              {reels.map(({ url, embed }, i) =>
+                embed!.src.includes("instagram.com") ? (
+                  <Reveal as="li" key={url} delay={i * 100} className="w-[min(82vw,326px)] shrink-0 snap-center">
+                    <ReelCard
+                      url={url}
+                      embedSrc={embed!.src}
+                      title={project.title}
+                      index={i}
+                      image={images.length ? images[i % images.length] : coverOf(project)}
+                      logo={project.logo_url}
+                    />
+                  </Reveal>
+                ) : (
+                  <Reveal as="li" key={url} delay={i * 100} className="w-[62vw] max-w-[280px] shrink-0 snap-center sm:w-[240px]">
+                    <Phone>
+                      <iframe
+                        src={`${embed!.src}?rel=0&playsinline=1&modestbranding=1`}
+                        title={`${project.title} reel ${i + 1}`}
+                        loading="lazy"
+                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                        allowFullScreen
+                        className="h-full w-full"
+                      />
+                    </Phone>
+                  </Reveal>
+                ),
+              )}
               {videos.map((src, i) => (
-                <Reveal as="li" key={src} delay={i * 100} className={cn("w-[62vw] max-w-[280px] shrink-0 snap-center sm:w-[240px]", i % 2 === 1 && "md:translate-y-10")}>
+                <Reveal as="li" key={src} delay={(reels.length + i) * 100} className="w-[62vw] max-w-[280px] shrink-0 snap-center sm:w-[240px]">
                   <Phone>
                     <AutoVideo src={src} poster={posterFor(src)} label={`${project.title} reel ${i + 1}`} />
                   </Phone>
@@ -295,11 +330,20 @@ function HeroStack({ project, images }: { project: Project; images: string[] }) 
 
   if (!video && cards.length === 0) {
     return (
-      <div className="relative mx-auto flex aspect-[4/5] w-full max-w-[440px] items-end overflow-hidden rounded-[2rem] bg-maroon p-8 text-cream">
+      <div className="relative mx-auto flex aspect-[4/5] w-full max-w-[440px] items-end overflow-hidden rounded-[2rem] bg-gradient-to-br from-maroon via-maroon-deep to-ink p-8 text-cream shadow-2xl shadow-maroon/25">
         <span aria-hidden="true" className="font-display absolute -right-6 -bottom-10 text-[14rem] leading-none font-black tracking-tighter text-cream/10">
           {initials(project.title)}
         </span>
         <HeartBubble className="animate-float absolute top-8 left-8 size-16 text-cream/90" />
+        {project.logo_url && (
+          <Image
+            src={mediaUrl(project.logo_url)}
+            alt=""
+            width={320}
+            height={140}
+            className="animate-float absolute top-1/2 left-1/2 h-auto max-h-32 w-auto max-w-[72%] -translate-x-1/2 -translate-y-[65%] rounded-3xl shadow-2xl shadow-black/40 [--r:-3deg]"
+          />
+        )}
         <p className="font-display relative text-3xl font-extrabold tracking-tight uppercase">Be seen. Be known.</p>
       </div>
     );

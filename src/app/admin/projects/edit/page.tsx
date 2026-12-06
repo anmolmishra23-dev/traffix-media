@@ -114,8 +114,17 @@ function EditProject() {
           <Field label="Full description" hint="Leave a blank line between paragraphs.">
             <textarea name="description" rows={7} defaultValue={project?.description ?? ""} className={inputClass} />
           </Field>
-          <Field label="Video link" hint="YouTube, YouTube Shorts, Vimeo or Instagram Reel link. It will be embedded on the page.">
-            <input name="video_url" type="url" defaultValue={project?.video_url ?? ""} className={inputClass} placeholder="https://www.instagram.com/reel/…" />
+          <Field label="Reels (Instagram / YouTube links)" hint="One link per line. Each one plays on the project page, in the order listed.">
+            <textarea
+              name="reels"
+              rows={4}
+              defaultValue={(project?.reels ?? []).join("\n")}
+              className={`${inputClass} font-mono text-xs`}
+              placeholder={"https://www.instagram.com/reel/…\nhttps://youtube.com/shorts/…"}
+            />
+          </Field>
+          <Field label="Main video link (optional)" hint="One big YouTube, Vimeo or Instagram video shown above the reels.">
+            <input name="video_url" type="url" defaultValue={project?.video_url ?? ""} className={inputClass} placeholder="https://youtube.com/watch?v=…" />
           </Field>
         </Card>
 
@@ -169,17 +178,17 @@ function EditProject() {
             )}
             <input name="videos" type="file" accept="video/mp4,video/webm" multiple className={fileInput} />
           </Field>
-          <Field label="Brand logo" hint="PNG with a transparent background (or SVG). Shown in the scrolling brand strip on the home page.">
+          <Field label="Brand logo" hint="The brand's logo as it is (PNG, JPG or WebP). Shown as a small badge in the brand strip, on cards and on the project page.">
             {project?.logo_url && (
               <div className="mb-3 flex items-center gap-4">
                 <div className="flex h-16 w-32 items-center justify-center rounded-lg bg-[#6a1a23] p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={mediaUrl(project.logo_url)} alt="" className="max-h-full max-w-full object-contain brightness-0 invert" />
+                  <img src={mediaUrl(project.logo_url)} alt="" className="max-h-full max-w-full rounded object-contain" />
                 </div>
                 <Checkbox name="remove_logo" label="Remove logo" />
               </div>
             )}
-            <input name="logo" type="file" accept="image/png,image/svg+xml,image/webp" className={fileInput} />
+            <input name="logo" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" className={fileInput} />
           </Field>
         </Card>
 
@@ -188,6 +197,7 @@ function EditProject() {
           <div className="flex flex-wrap gap-6">
             <Checkbox name="published" label="Show on website" defaultChecked={project?.published ?? true} />
             <Checkbox name="featured" label="Feature on home page" defaultChecked={project?.featured ?? false} />
+            <Checkbox name="showcase" label="Collection of work, not a client brand (hide from the brand lists)" defaultChecked={project?.showcase ?? false} />
             <Checkbox name="card_photo" label="Show the cover photo (not the video) on cards and in the home camera" defaultChecked={project ? !project.card_video : false} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">

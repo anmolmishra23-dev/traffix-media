@@ -164,3 +164,71 @@ update public.projects set cover_image_url = '/media/projects/eattaley-cafe/11.w
 update public.projects set cover_image_url = '/media/projects/prateek-group/01.webp',
   videos = '{/media/projects/prateek-group/video-1.mp4,/media/projects/prateek-group/video-2.mp4,/media/projects/prateek-group/video-3.mp4,/media/projects/prateek-group/video-4.mp4}'
   where slug = 'prateek-group' and cover_image_url is null and videos = '{}';
+
+-- Client "Website doc": logos as colour badges, Instagram / YouTube reels, new brands and industries
+insert into public.categories (name, slug, sort_order) values
+  ('Personal Branding', 'personal-branding', 11),
+  ('Manufacturing', 'manufacturing', 12)
+on conflict (slug) do nothing;
+
+-- renames (title + URL) to match the client's brand names
+update public.projects set title = 'Shobha', slug = 'shobha' where slug = 'shobha-adani';
+update public.projects set title = 'Amalfi Infraventures', slug = 'amalfi-infraventures' where slug = 'amalfi-infrastructures';
+update public.projects set title = 'Sanmati Ornaments' where slug = 'sanmati-jewellers';
+update public.projects set title = 'Eatalley Cafe', slug = 'eatalley-cafe' where slug = 'eattaley-cafe';
+update public.projects set title = 'Shadowbox', slug = 'shadowbox' where slug = 'shadow-box';
+
+-- new brands
+insert into public.projects (title, slug, category_id, sort_order, published, featured) values
+  ('Adani Realty', 'adani-realty', (select id from public.categories where slug = 'real-estate'), 2, true, false),
+  ('Ganga Realty', 'ganga-realty', (select id from public.categories where slug = 'real-estate'), 5, true, false),
+  ('Origen Realty', 'origen-realty', (select id from public.categories where slug = 'real-estate'), 6, true, false),
+  ('Mayank Talwar', 'mayank-talwar', (select id from public.categories where slug = 'personal-branding'), 1, true, false),
+  ('Jain Electroplast', 'jain-electroplast', (select id from public.categories where slug = 'manufacturing'), 1, true, false),
+  ('N49', 'n49', (select id from public.categories where slug = 'products-lifestyle'), 4, true, false),
+  ('Influencer Campaigns', 'influencer-campaigns', (select id from public.categories where slug = 'influencer-marketing'), 0, true, false),
+  ('Event Coverage Highlights', 'event-coverage-highlights', (select id from public.categories where slug = 'events-experiences'), 0, true, false)
+on conflict (slug) do nothing;
+
+-- logos
+update public.projects p set logo_url = '/media/logos/' || l.file from (values
+  ('shobha','shobha.webp'), ('adani-realty','adani-realty.webp'), ('prateek-group','prateek-group.webp'),
+  ('ganga-realty','ganga-realty.webp'), ('origen-realty','origen-realty.webp'), ('rearco','rearco.webp'),
+  ('mayank-talwar','mayank-talwar.webp'), ('grand-buses-india','grand-buses-india.webp'), ('velvet','velvet.webp'),
+  ('fllexibott','fllexibott.webp'), ('sanmati-jewellers','sanmati-ornaments.webp'), ('tanhera','tanhera.webp'),
+  ('jain-electroplast','jain-electroplast.webp'), ('n49','n49.webp'), ('amalfi-infraventures','amalfi-infraventures.webp'),
+  ('green-vidyut','green-vidyut.webp'), ('kalcend-ai','kalcend-ai.webp'), ('eatalley-cafe','eatalley-cafe.webp'),
+  ('shadowbox','shadowbox.webp'), ('the-raconteur-magazine','the-raconteur-magazine.webp')
+) as l(slug, file) where p.slug = l.slug;
+
+-- reels
+update public.projects p set reels = r.links::text[] from (values
+  ('shobha', '{https://www.instagram.com/reel/DeV5sXiSwT-/}'),
+  ('prateek-group', '{https://www.instagram.com/reel/DeOFz4dS6oG/,https://www.instagram.com/reel/Dbs3r7FSvdx/}'),
+  ('adani-realty', '{https://www.instagram.com/reel/DeLpy-DSnAs/}'),
+  ('ganga-realty', '{https://www.instagram.com/reel/Db7_ooiyfls/,https://www.instagram.com/reel/DXjSbFKkjDV/}'),
+  ('origen-realty', '{https://www.instagram.com/reel/DZpw-BeSL6U/}'),
+  ('rearco', '{https://www.instagram.com/reel/DasWCRvh-AP/,https://www.instagram.com/reel/DXO518PhiJx/,https://www.instagram.com/reel/DYUiFuDBvuj/}'),
+  ('mayank-talwar', '{https://www.instagram.com/reel/DZEWgk2SHBL/,https://www.instagram.com/reel/DYJZLaiypPc/}'),
+  ('grand-buses-india', '{https://www.instagram.com/reel/DZsFD3_parN/,https://www.instagram.com/reel/DfKKT_3BlOq/,https://www.instagram.com/reel/Dd3w2SvB7Id/}'),
+  ('velvet', '{https://youtube.com/shorts/hbl-HEZ4lnc,https://youtube.com/shorts/mTzM1ow803s,https://youtube.com/shorts/juS0l1q_9BI}'),
+  ('fllexibott', '{https://www.instagram.com/reel/DaQTEAqhilx/,https://www.instagram.com/reel/DdlNN-2qtg1/,https://www.instagram.com/reel/DdY_fNXBhkZ/,https://www.instagram.com/reel/Dcq8vkqBcrz/}'),
+  ('sanmati-jewellers', '{https://www.instagram.com/reel/Df7FO4Eh6lF/,https://www.instagram.com/reel/DfuNdLOpt3s/,https://www.instagram.com/reel/De_5Pf0g6ub/}'),
+  ('tanhera', '{https://www.instagram.com/reel/Db5kYJqv9sU/}'),
+  ('n49', '{https://www.instagram.com/reel/De9cCm1sG6n/}'),
+  ('amalfi-infraventures', '{https://youtube.com/shorts/FKrhluLCX24,https://youtube.com/shorts/ldA4O8Y2J6o}'),
+  ('green-vidyut', '{https://www.instagram.com/reel/DfeMTJxJBzd/,https://www.instagram.com/reel/Deg966DpRY8/}'),
+  ('kalcend-ai', '{https://youtube.com/shorts/j2usq250HU0,https://youtube.com/shorts/7Ng0FlRJS_A}'),
+  ('eatalley-cafe', '{https://www.instagram.com/reel/DcvqCRXOpl2/,https://www.instagram.com/reel/Dc_HaawBSMg/}'),
+  ('shadowbox', '{https://www.instagram.com/reel/DYFFVawtH1I/,https://www.instagram.com/reel/DX1ohieh04Z/}'),
+  ('influencer-campaigns', '{https://youtube.com/shorts/YMFhJhWKMsE,https://youtube.com/shorts/m0Z7kqiV-tQ,https://youtube.com/shorts/fQkxlwQabgI,https://www.instagram.com/reel/DZJ1nvoTF9y/,https://www.instagram.com/reel/DWnpCxejUmd/}'),
+  ('event-coverage-highlights', '{https://www.instagram.com/reel/DYsOPn-uK3A/,https://www.instagram.com/reel/DYreLPJPbnE/,https://www.instagram.com/reel/DfMs96TTNN2/,https://www.instagram.com/reel/DgW2NrGvLW5/,https://youtube.com/shorts/AdLLFnwRvbU,https://youtube.com/shorts/Qhd2Vs0OcHM}')
+) as r(slug, links) where p.slug = r.slug;
+
+-- Jain Electroplast product shoot
+update public.projects set cover_image_url = '/media/projects/jain-electroplast/01.webp', gallery = '{/media/projects/jain-electroplast/02.webp,/media/projects/jain-electroplast/03.webp,/media/projects/jain-electroplast/04.webp,/media/projects/jain-electroplast/05.webp,/media/projects/jain-electroplast/06.webp,/media/projects/jain-electroplast/07.webp,/media/projects/jain-electroplast/08.webp,/media/projects/jain-electroplast/09.webp,/media/projects/jain-electroplast/10.webp,/media/projects/jain-electroplast/11.webp,/media/projects/jain-electroplast/12.webp,/media/projects/jain-electroplast/13.webp,/media/projects/jain-electroplast/14.webp,/media/projects/jain-electroplast/15.webp,/media/projects/jain-electroplast/16.webp,/media/projects/jain-electroplast/17.webp,/media/projects/jain-electroplast/18.webp,/media/projects/jain-electroplast/19.webp,/media/projects/jain-electroplast/20.webp}' where slug = 'jain-electroplast';
+-- product shoot examples on the Photo Shoots tile
+update public.services set media = media || '{/media/projects/jain-electroplast/01.webp,/media/projects/jain-electroplast/09.webp,/media/projects/jain-electroplast/19.webp}'::text[]
+  where title = 'Photo Shoots' and not ('/media/projects/jain-electroplast/01.webp' = any(media));
+
+update public.projects set showcase = true where slug in ('influencer-campaigns', 'event-coverage-highlights');

@@ -212,6 +212,11 @@ export async function saveProject(db: Db, fd: FormData, existing: Project | null
     featured: bool(fd, "featured"),
     hero_order: optionalInt(fd, "hero_order"),
     card_video: !bool(fd, "card_photo"),
+    showcase: bool(fd, "showcase"),
+    reels: text(fd, "reels")
+      .split(/\s+/)
+      .map((u) => u.trim())
+      .filter((u) => /^https?:\/\//.test(u)),
     published: bool(fd, "published"),
     sort_order: int(fd, "sort_order"),
   });

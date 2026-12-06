@@ -221,7 +221,7 @@ export default async function AboutPage() {
             <h2 className="font-display text-3xl font-black tracking-tight uppercase md:text-5xl">Brands that trust us</h2>
           </Reveal>
           <ul className="mt-10 flex flex-wrap items-center gap-3">
-            {projects.map((p) => (
+            {projects.filter((p) => !p.showcase).map((p) => (
               <li key={p.id}>
                 <Link
                   href={`/work/${p.slug}`}
@@ -233,7 +233,7 @@ export default async function AboutPage() {
                       alt=""
                       width={72}
                       height={32}
-                      className="h-7 w-auto max-w-[72px] object-contain brightness-0 invert transition group-hover:invert-0"
+                      className="h-8 w-auto max-w-[84px] rounded-md object-contain"
                     />
                   )}
                   <span className="font-medium">{p.title}</span>

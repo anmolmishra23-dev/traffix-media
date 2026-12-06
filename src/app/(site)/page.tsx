@@ -97,7 +97,7 @@ export default async function HomePage() {
         <div className="animate-marquee flex w-max items-center">
           {[0, 1].map((dup) => (
             <ul key={dup} className="flex items-center" aria-hidden={dup === 1}>
-              {projects.map((p) => (
+              {projects.filter((p) => !p.showcase).map((p) => (
                 <li key={p.id} className="flex items-center">
                   <span className="flex items-center gap-4 px-8">
                     {p.logo_url && (
@@ -106,7 +106,7 @@ export default async function HomePage() {
                         alt=""
                         width={160}
                         height={64}
-                        className="h-10 w-auto max-w-[120px] object-contain brightness-0 invert md:h-12"
+                        className="h-11 w-auto max-w-[150px] rounded-lg object-contain shadow-lg shadow-black/20 md:h-12"
                       />
                     )}
                     <span className="font-display text-2xl font-extrabold tracking-tight whitespace-nowrap uppercase md:text-3xl">{p.title}</span>

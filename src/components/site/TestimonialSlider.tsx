@@ -233,8 +233,8 @@ function Avatar({ t, small }: { t: SlideTestimonial; small?: boolean }) {
   const size = small ? "size-10 rounded-lg" : "size-14 rounded-2xl";
   if (t.logo)
     return (
-      <span className={cn("flex shrink-0 items-center justify-center bg-ink p-2", size)}>
-        <Image src={mediaUrl(t.logo)} alt="" width={64} height={64} className="max-h-full w-auto object-contain brightness-0 invert" />
+      <span className={cn("flex shrink-0 items-center justify-center overflow-hidden bg-white", size)}>
+        <Image src={mediaUrl(t.logo)} alt="" width={96} height={96} className="max-h-full w-auto object-contain" />
       </span>
     );
   return (

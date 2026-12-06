@@ -86,6 +86,8 @@ export const fallbackProjects: Project[] = projectList.map(([title, slug, catSlu
     featured,
     hero_order: null,
     card_video: true,
+    reels: [],
+    showcase: false,
     published: true,
     sort_order: i,
     category: { id: cat.id, name: cat.name, slug: cat.slug },

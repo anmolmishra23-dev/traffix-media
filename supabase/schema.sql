@@ -31,6 +31,8 @@ create table if not exists public.projects (
   featured         boolean not null default false,
   hero_order       int,                             -- position in the home-page viewfinder (empty = not shown)
   card_video       boolean not null default true,   -- play the first video on cards / in the viewfinder (false = show the cover photo)
+  reels            text[] not null default '{}',    -- Instagram / YouTube links, embedded on the project page
+  showcase         boolean not null default false,  -- a collection of work (e.g. event reels), not a client brand
   published        boolean not null default true,
   sort_order       int not null default 0,
   created_at       timestamptz not null default now(),
@@ -41,6 +43,8 @@ alter table public.projects add column if not exists videos text[] not null defa
 alter table public.projects add column if not exists logo_url text;
 alter table public.projects add column if not exists hero_order int;
 alter table public.projects add column if not exists card_video boolean not null default true;
+alter table public.projects add column if not exists reels text[] not null default '{}';
+alter table public.projects add column if not exists showcase boolean not null default false;
 create index if not exists projects_category_idx on public.projects(category_id);
 
 create table if not exists public.services (
