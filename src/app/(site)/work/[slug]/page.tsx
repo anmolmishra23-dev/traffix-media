@@ -79,7 +79,6 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
     [...all.slice(pos + 1), ...all.slice(0, pos)].find((p) => coverOf(p) || p.videos.length) ?? others[0] ?? null;
 
   const facts = [
-    reelCount > 0 && { value: String(reelCount), label: reelCount === 1 ? "Reel" : "Reels" },
     project.category && { value: project.category.name, label: "Industry", small: true },
   ].filter(Boolean) as { value: string; label: string; small?: boolean }[];
 
