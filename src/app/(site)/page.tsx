@@ -10,7 +10,6 @@ import { Reveal } from "@/components/site/Reveal";
 import { ServiceTile } from "@/components/site/ServiceTile";
 import { Sparkles } from "@/components/site/Sparkles";
 import { Spotlight } from "@/components/site/Spotlight";
-import { StarTicker } from "@/components/site/StarTicker";
 import { TestimonialSlider } from "@/components/site/TestimonialSlider";
 import { getProjects, getProjectsByCategory, getServices, getSettings, getTestimonials } from "@/lib/data";
 import { DEFAULT_TITLE, graph, organization, webPage, website } from "@/lib/seo";
@@ -99,13 +98,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ---------- ✦ services ticker, tilted across the brand strip ---------- */}
-      <div className="relative z-10 mt-10 -mb-3 overflow-hidden md:mt-12">
-        <StarTicker items={services.map((s) => s.title)} className="-mx-4 -rotate-[1.6deg] bg-ink text-cream shadow-xl shadow-ink/20" />
-      </div>
-
       {/* ---------- Client marquee ---------- */}
-      <section aria-label="Brands we have worked with" className="overflow-hidden border-y border-maroon-deep bg-maroon py-6 text-cream">
+      <section aria-label="Brands we have worked with" className="mt-8 overflow-hidden border-y border-maroon-deep bg-maroon py-6 text-cream md:mt-10">
         <div className="animate-marquee flex w-max items-center">
           {[0, 1].map((dup) => (
             <ul key={dup} className="flex items-center" aria-hidden={dup === 1}>
