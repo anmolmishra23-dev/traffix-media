@@ -78,7 +78,7 @@ export function TestimonialSlider({ items }: { items: SlideTestimonial[] }) {
           <span className="size-2 rounded-full bg-[#f0b9bf]" /> Kind words
         </p>
         <h2 className="font-display mt-4 text-4xl leading-[0.95] font-black tracking-tight uppercase md:text-6xl">
-          What clients <span className="text-[#f0b9bf]">say</span>
+          What clients <span className="accent shimmer-gold">say</span>
         </h2>
 
         <ul className="mt-10 hidden space-y-1 lg:block" aria-label="Choose a testimonial">

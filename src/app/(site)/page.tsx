@@ -8,7 +8,9 @@ import { HeroViewfinder } from "@/components/site/HeroViewfinder";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { Reveal } from "@/components/site/Reveal";
 import { ServiceTile } from "@/components/site/ServiceTile";
+import { Sparkles } from "@/components/site/Sparkles";
 import { Spotlight } from "@/components/site/Spotlight";
+import { StarTicker } from "@/components/site/StarTicker";
 import { TestimonialSlider } from "@/components/site/TestimonialSlider";
 import { getProjects, getProjectsByCategory, getServices, getSettings, getTestimonials } from "@/lib/data";
 import { DEFAULT_TITLE, graph, organization, webPage, website } from "@/lib/seo";
@@ -49,6 +51,7 @@ export default async function HomePage() {
           {/* floating 3D creative kit (drag it, it follows the cursor) over a slow colour light */}
           <div aria-hidden="true" className="absolute inset-0 -z-20 bg-gradient-to-br from-maroon via-maroon-deep to-[#24070b]" />
           <Spotlight className="-z-10" />
+          <Sparkles count={18} seed={1} className="-z-10" />
           <div className="pointer-events-none absolute inset-0 -z-10 opacity-40 lg:z-20 lg:opacity-100">
             <HeroScene posts={heroPosts} />
           </div>
@@ -62,19 +65,21 @@ export default async function HomePage() {
               <Reveal delay={80}>
                 <h1 className="font-display mt-7 text-[clamp(2.05rem,4.1vw,3.7rem)] leading-[0.98] font-black tracking-[-0.03em] text-balance uppercase">
                   {lines.map((line, i) => (
-                    <span key={i} className={i === lines.length - 1 && lines.length > 1 ? "mt-2 block text-[#f0b9bf]" : "block"}>
+                    <span key={i} className={i === lines.length - 1 && lines.length > 1 ? "accent shimmer-gold mt-2 block leading-[1.05]" : "block"}>
                       {line}
                     </span>
                   ))}
                 </h1>
               </Reveal>
-              <Reveal delay={160}>
-                <p className="mt-8 max-w-xl text-lg leading-relaxed text-cream/80 md:text-xl text-pretty">{settings.hero_subheading}</p>
-              </Reveal>
+              {settings.hero_subheading && (
+                <Reveal delay={160}>
+                  <p className="mt-8 max-w-xl text-lg leading-relaxed text-cream/80 md:text-xl text-pretty">{settings.hero_subheading}</p>
+                </Reveal>
+              )}
               <Reveal delay={240} className="mt-10 flex flex-wrap items-center gap-4">
                 <Link
                   href="/contact"
-                  className="group inline-flex items-center gap-3 rounded-full bg-cream px-7 py-4 font-semibold text-maroon transition hover:bg-white"
+                  className="btn-gold group inline-flex items-center gap-3 rounded-full px-7 py-4 font-semibold transition hover:scale-[1.03]"
                 >
                   Start a project <ArrowUpRight className="size-5 transition group-hover:rotate-45" />
                 </Link>
@@ -94,8 +99,13 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ---------- ✦ services ticker, tilted across the brand strip ---------- */}
+      <div className="relative z-10 mt-10 -mb-3 overflow-hidden md:mt-12">
+        <StarTicker items={services.map((s) => s.title)} className="-mx-4 -rotate-[1.6deg] bg-ink text-cream shadow-xl shadow-ink/20" />
+      </div>
+
       {/* ---------- Client marquee ---------- */}
-      <section aria-label="Brands we have worked with" className="mt-8 overflow-hidden border-y border-maroon-deep bg-maroon py-6 text-cream md:mt-10">
+      <section aria-label="Brands we have worked with" className="overflow-hidden border-y border-maroon-deep bg-maroon py-6 text-cream">
         <div className="animate-marquee flex w-max items-center">
           {[0, 1].map((dup) => (
             <ul key={dup} className="flex items-center" aria-hidden={dup === 1}>
@@ -127,7 +137,7 @@ export default async function HomePage() {
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <Reveal>
               <h2 className="font-display max-w-2xl text-4xl leading-[0.95] font-black tracking-tight uppercase md:text-6xl">
-                Brands we&apos;ve made noticeable
+                Brands we&apos;ve made <span className="accent shimmer-maroon">noticeable</span>
               </h2>
             </Reveal>
             <Reveal delay={100}>
@@ -153,6 +163,7 @@ export default async function HomePage() {
             <div className="absolute -top-40 -left-40 size-[560px] rounded-full bg-maroon-2/40 blur-3xl" />
             <div className="absolute -right-32 -bottom-48 size-[520px] rounded-full bg-maroon/60 blur-3xl" />
           </div>
+          <Sparkles count={12} seed={5} />
           <div className="relative mx-auto max-w-7xl">
             <TestimonialSlider
               items={testimonials.map((t) => {
@@ -180,7 +191,7 @@ export default async function HomePage() {
             <Reveal>
               <p className="text-sm font-semibold tracking-[0.2em] text-maroon uppercase">What we do</p>
               <h2 className="font-display mt-3 max-w-3xl text-4xl leading-[0.95] font-black tracking-tight uppercase md:text-6xl">
-                Everything your brand needs to be seen
+                Everything your brand needs to be <span className="accent shimmer-maroon">seen</span>
               </h2>
             </Reveal>
             <ul className="mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
@@ -205,6 +216,7 @@ export default async function HomePage() {
         {/* slow-moving colour behind the list, plus a light that follows the cursor */}
         <div aria-hidden="true" className="aurora pointer-events-none absolute inset-0 -z-10" />
         <Spotlight className="-z-10 opacity-70" />
+        <Sparkles count={16} seed={3} className="-z-10" />
         <div className="mx-auto max-w-7xl">
           <Reveal className="grid grid-cols-1 gap-6 md:grid-cols-2 md:items-end">
             <div>
@@ -212,7 +224,7 @@ export default async function HomePage() {
               <h2 className="font-display mt-3 text-4xl leading-[0.95] font-black tracking-tight uppercase md:text-6xl">
                 {industries} industries.
                 <br />
-                <span className="text-maroon-2">One obsession.</span>
+                <span className="accent shimmer-gold">One obsession.</span>
               </h2>
             </div>
             <p className="max-w-md text-lg text-cream/65 md:justify-self-end">

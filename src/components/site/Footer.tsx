@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
 import { asset, instagramUrl, telUrl, whatsappUrl } from "@/lib/utils";
 import { InstagramIcon, MailIcon, PhoneIcon, WhatsappIcon } from "@/components/icons";
+import { Sparkles } from "./Sparkles";
 
 export function Footer({ settings }: { settings: SiteSettings }) {
   const ig = instagramUrl(settings.instagram);
@@ -10,7 +11,8 @@ export function Footer({ settings }: { settings: SiteSettings }) {
   const tel = telUrl(settings.phone);
 
   return (
-    <footer className="bg-maroon-deep text-cream">
+    <footer className="relative overflow-hidden bg-maroon-deep text-cream">
+      <Sparkles count={14} seed={17} />
       <div className="mx-auto max-w-7xl px-5 pt-16 pb-10 md:px-8 md:pt-24">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>

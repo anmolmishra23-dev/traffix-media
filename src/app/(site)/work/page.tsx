@@ -24,7 +24,7 @@ export default async function WorkPage() {
           <Reveal>
             <p className="text-sm font-semibold tracking-[0.2em] text-maroon uppercase">Portfolio</p>
             <h1 className="font-display mt-4 text-[clamp(3rem,8vw,7rem)] leading-[0.88] font-black tracking-[-0.03em] uppercase">
-              Our work
+              Our <span className="accent shimmer-maroon">work</span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-muted">
               {settings.stat_brands || `${projects.length}+`} brands across {settings.stat_industries || `${categories.length}+`} industries. Pick an

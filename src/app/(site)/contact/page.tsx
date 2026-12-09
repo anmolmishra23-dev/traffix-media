@@ -65,7 +65,7 @@ export default async function ContactPage() {
               <h1 className="font-display mt-5 text-[clamp(3rem,6.5vw,5.8rem)] leading-[0.88] font-black tracking-[-0.03em] uppercase">
                 Let&apos;s get
                 <br />
-                you <span className="text-[#f0b9bf]">seen.</span>
+                you <span className="accent shimmer-gold">seen.</span>
               </h1>
               <p className="mt-6 max-w-sm text-lg text-cream/75">
                 Got a brand, a launch or an idea? Send us the brief — or skip the form and talk to us directly.

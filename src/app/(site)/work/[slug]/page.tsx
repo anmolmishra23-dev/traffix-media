@@ -212,7 +212,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
                 <p className="flex items-center gap-2 font-mono text-xs tracking-[0.2em] text-cream/60 uppercase">
                   <span className="size-2 animate-pulse rounded-full bg-[#ff3b3b]" /> Reels
                 </p>
-                <h2 className="font-display mt-3 text-4xl font-black tracking-tight uppercase md:text-6xl">Made to be watched</h2>
+                <h2 className="font-display mt-3 text-4xl font-black tracking-tight uppercase md:text-6xl">Made to be <span className="accent shimmer-gold">watched</span></h2>
               </div>
               <p className="max-w-sm text-cream/60">Short-form video made by Traffix Media for {project.title}. Tap a reel to watch it with sound.</p>
             </Reveal>
@@ -265,7 +265,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
           <Reveal className="mx-auto mb-10 flex max-w-7xl flex-col justify-between gap-4 px-5 md:flex-row md:items-end md:px-8">
             <div>
               <p className="text-sm font-semibold tracking-[0.2em] text-maroon uppercase">The creatives</p>
-              <h2 className="font-display mt-3 text-4xl font-black tracking-tight uppercase md:text-6xl">Posts &amp; carousels</h2>
+              <h2 className="font-display mt-3 text-4xl font-black tracking-tight uppercase md:text-6xl">Posts &amp; <span className="accent shimmer-maroon">carousels</span></h2>
             </div>
             <p className="max-w-sm text-muted">Swipe through the posts and carousels we designed — tap any one to see it full size.</p>
           </Reveal>

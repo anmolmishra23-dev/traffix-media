@@ -267,3 +267,4 @@ update public.projects set logo_url = '/media/logos/dlf.webp' where slug = 'dlf-
 update public.projects set logo_url = '/media/logos/zomato.webp' where slug = 'zomato';
 -- these now play their real reels on the page, so the Instagram cards would only repeat them
 update public.projects set reels = '{}' where slug in ('rearco', 'grand-buses-india', 'sanmati-jewellers');
+update public.site_settings set hero_subheading = null where id = 1;

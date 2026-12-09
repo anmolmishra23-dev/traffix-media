@@ -106,7 +106,7 @@ export default function SettingsAdmin() {
             <Field label="Main headline" hint="Each sentence (or part after a comma) goes on its own line. The last one is shown highlighted.">
               <input name="hero_heading" defaultValue={s.hero_heading ?? ""} className={inputClass} />
             </Field>
-            <Field label="Intro text">
+            <Field label="Intro text" hint="Optional. Leave empty to show only the headline.">
               <textarea name="hero_subheading" rows={3} defaultValue={s.hero_subheading ?? ""} className={inputClass} />
             </Field>
             <Field label="Tagline" hint="Shown in the footer.">
