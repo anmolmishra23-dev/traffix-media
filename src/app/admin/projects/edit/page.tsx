@@ -114,7 +114,7 @@ function EditProject() {
           <Field label="Full description" hint="Leave a blank line between paragraphs.">
             <textarea name="description" rows={7} defaultValue={project?.description ?? ""} className={inputClass} />
           </Field>
-          <Field label="Reels (Instagram / YouTube links)" hint="One link per line. Each one plays on the project page, in the order listed.">
+          <Field label="Reel links (YouTube)" hint="One link per line; YouTube links play on the project page. Instagram links are saved here for reference but never shown on the site (Instagram shows likes) — upload the reel's MP4 under Videos instead.">
             <textarea
               name="reels"
               rows={4}
@@ -123,7 +123,7 @@ function EditProject() {
               placeholder={"https://www.instagram.com/reel/…\nhttps://youtube.com/shorts/…"}
             />
           </Field>
-          <Field label="Main video link (optional)" hint="One big YouTube, Vimeo or Instagram video shown above the reels.">
+          <Field label="Main video link (optional)" hint="One big YouTube or Vimeo video shown above the reels.">
             <input name="video_url" type="url" defaultValue={project?.video_url ?? ""} className={inputClass} placeholder="https://youtube.com/watch?v=…" />
           </Field>
         </Card>

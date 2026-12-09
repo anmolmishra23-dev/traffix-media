@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/lib/types";
-import { cn, coverOf, initials, mediaUrl } from "@/lib/utils";
+import { cn, coverOf, initials, isInstagram, mediaUrl, onSiteReels } from "@/lib/utils";
 import { ArrowUpRight, HeartBubble, PlayIcon } from "@/components/icons";
 import { AutoVideo } from "./AutoVideo";
 
@@ -79,7 +79,7 @@ export function ProjectCard({
           </div>
         )}
 
-        {(project.video_url || project.videos?.length > 0 || project.reels?.length > 0) && (
+        {((project.video_url && !isInstagram(project.video_url)) || project.videos?.length > 0 || onSiteReels(project.reels).length > 0) && (
           <span className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-cream/90 px-3 py-1 text-xs font-semibold text-maroon">
             <PlayIcon className="size-3" /> Video
           </span>

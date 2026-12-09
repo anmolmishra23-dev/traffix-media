@@ -54,6 +54,12 @@ export function telUrl(phone: string | null) {
 }
 
 /** Turns a YouTube, Vimeo or Instagram link into an embeddable URL. */
+/** Instagram links are kept in the admin but never shown: Instagram's pages carry likes and its own UI. */
+export const isInstagram = (url: string | null) => Boolean(url && /(^|\.)instagram\.com\//i.test(url.replace(/^https?:\/\//, "")));
+
+/** Reel links that play on the site itself (YouTube / Vimeo), in order. */
+export const onSiteReels = (urls: string[] | null | undefined) => (urls ?? []).filter((u) => !isInstagram(u));
+
 export function toEmbedUrl(url: string | null): { src: string; vertical: boolean } | null {
   if (!url) return null;
   try {
