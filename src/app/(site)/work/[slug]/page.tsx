@@ -14,7 +14,7 @@ import { ReelVideo } from "@/components/site/ReelVideo";
 import { SlideRail } from "@/components/site/SlideRail";
 import { YouTubeReel } from "@/components/site/YouTubeReel";
 import { getProjectBySlug, getProjects } from "@/lib/data";
-import { SITE_NAME, SITE_URL, cn, coverOf, initials, mediaUrl, toEmbedUrl } from "@/lib/utils";
+import { SITE_NAME, SITE_URL, cn, coverOf, initials, mediaUrl, posterFor, toEmbedUrl } from "@/lib/utils";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -63,7 +63,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
     .slice(0, 3);
 
   // Creatives = cover + gallery (a cover that is only a video poster is not a creative)
-  const isPoster = (src: string | null) => Boolean(src && /\/video-\d+\.(webp|jpg)$/.test(src));
+  const isPoster = (src: string | null) => Boolean(src && /\/(video|reel)-\d+\.(webp|jpg)$/.test(src));
   const images = [
     ...(project.cover_image_url && !isPoster(project.cover_image_url) ? [project.cover_image_url] : []),
     ...project.gallery,
@@ -341,10 +341,18 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
   );
 }
 
-/** Fanned stack of the project's first creatives (or its reel in a phone) — the hero visual. */
+const BRAND_CARD = "brand-card";
+
+/**
+ * Fanned stack — the hero visual: the first reel in a phone (or the first creative) in front, two cards fanned
+ * behind. The fan always has two cards so it stays balanced: creatives first, then frames from the other reels,
+ * then a branded card with the logo.
+ */
 function HeroStack({ project, images }: { project: Project; images: string[] }) {
   const video = project.videos[0];
-  const cards = images.slice(0, video ? 2 : 3);
+  const frames = project.videos.slice(1).map(posterFor).filter((s): s is string => Boolean(s));
+  const pool = [...new Set([...images, ...frames])];
+  const cards = pool.slice(0, video ? 2 : 3);
 
   if (!video && cards.length === 0) {
     return (
@@ -368,11 +376,12 @@ function HeroStack({ project, images }: { project: Project; images: string[] }) 
   }
 
   const back = video ? cards : cards.slice(1);
+  while (back.length < 2) back.push(BRAND_CARD);
   return (
     <div className="group/stack relative mx-auto aspect-[4/5] w-full max-w-[440px]">
       {back.map((src, i) => (
         <div
-          key={src}
+          key={`${src}-${i}`}
           className={cn(
             "absolute inset-[6%] overflow-hidden rounded-[1.6rem] shadow-2xl shadow-ink/20 transition-transform duration-700",
             i === 0
@@ -380,7 +389,32 @@ function HeroStack({ project, images }: { project: Project; images: string[] }) 
               : "translate-x-[16%] rotate-[8deg] group-hover/stack:translate-x-[24%] group-hover/stack:rotate-[12deg]",
           )}
         >
-          <Image src={mediaUrl(src)} alt="" fill sizes="400px" className="object-cover" />
+          {src === BRAND_CARD ? (
+            <div className={cn("absolute inset-0", i === 0 ? "bg-gradient-to-br from-maroon via-maroon-deep to-ink" : "bg-gradient-to-bl from-cream-2 via-sand to-cream")}>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "font-display absolute -bottom-8 text-[9rem] leading-none font-black tracking-tighter",
+                  i === 0 ? "-left-4 text-cream/10" : "-right-4 text-maroon/10",
+                )}
+              >
+                {initials(project.title)}
+              </span>
+              {project.logo_url ? (
+                <Image
+                  src={mediaUrl(project.logo_url)}
+                  alt=""
+                  width={240}
+                  height={100}
+                  className={cn("absolute top-[12%] h-auto max-h-16 w-auto max-w-[45%] rounded-xl shadow-lg", i === 0 ? "left-[8%]" : "right-[8%]")}
+                />
+              ) : (
+                <HeartBubble className={cn("absolute top-[12%] size-12", i === 0 ? "left-[10%] text-cream/80" : "right-[10%] text-maroon/70")} />
+              )}
+            </div>
+          ) : (
+            <Image src={mediaUrl(src)} alt="" fill sizes="400px" className="object-cover" />
+          )}
         </div>
       ))}
       <div className="absolute inset-[3%] z-10">
