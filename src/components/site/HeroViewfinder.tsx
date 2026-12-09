@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/types";
 import { cn, coverOf, initials, mediaUrl } from "@/lib/utils";
-import { HeartBubble } from "@/components/icons";
 
 // Hero visual for a video production company: a camera viewfinder (REC, running timecode,
 // framing guides) that cycles through clients as "scenes".
@@ -30,13 +29,10 @@ export function HeroViewfinder({
 }) {
   const [index, setIndex] = useState(0);
   const timecode = useRef<HTMLSpanElement>(null);
-  const picked = projects.filter((p) => p.hero_order != null).sort((a, b) => a.hero_order! - b.hero_order!);
-  // nothing picked yet: featured brands, the ones with video first
-  const scenes = (
-    picked.length
-      ? picked
-      : projects.filter((p) => p.featured).sort((a, b) => Number(b.videos.length > 0) - Number(a.videos.length > 0))
-  ).slice(0, 10);
+  // the camera only plays video: projects without one (or set to show their photo) are skipped
+  const playable = (p: Project) => p.videos.length > 0 && p.card_video !== false;
+  const picked = projects.filter((p) => p.hero_order != null && playable(p)).sort((a, b) => a.hero_order! - b.hero_order!);
+  const scenes = (picked.length ? picked : projects.filter((p) => p.featured && playable(p))).slice(0, 10);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -180,19 +176,6 @@ export function HeroViewfinder({
         </Link>
       </div>
 
-      {/* clapperboard */}
-      <div className="animate-float absolute -top-5 -left-4 z-10 [--r:-12deg] md:-left-8" aria-hidden="true">
-        <svg viewBox="0 0 64 56" className="size-16 drop-shadow-xl md:size-20">
-          <path d="M6 22h52v28a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V22Z" fill="var(--color-maroon)" />
-          <path d="M6 22h52" stroke="var(--color-cream)" strokeWidth="1.5" opacity=".3" />
-          <path d="M14 34h36M14 42h24" stroke="var(--color-cream)" strokeWidth="3" strokeLinecap="round" opacity=".75" />
-          <g transform="rotate(-14 6 20)">
-            <rect x="6" y="9" width="52" height="11" rx="2" fill="var(--color-ink)" />
-            <path d="M14 9 8 20M26 9l-6 11M38 9l-6 11M50 9l-6 11" stroke="var(--color-cream)" strokeWidth="4" />
-          </g>
-        </svg>
-      </div>
-
       {/* stats */}
       <div className="absolute -bottom-5 -left-3 z-10 rounded-2xl bg-white px-5 py-3.5 shadow-xl shadow-maroon/10 md:-left-8">
         <p className="font-display text-3xl font-black text-maroon">{brands}</p>
@@ -202,7 +185,6 @@ export function HeroViewfinder({
         <p className="font-display text-3xl font-black">{industries}</p>
         <p className="text-sm text-cream/75">industries</p>
       </div>
-      <HeartBubble className="animate-float absolute -right-2 bottom-[22%] z-10 size-12 text-cream drop-shadow-lg [animation-delay:1.8s] [--r:10deg] md:-right-6" />
     </div>
   );
 }

@@ -232,3 +232,38 @@ update public.services set media = media || '{/media/projects/jain-electroplast/
   where title = 'Photo Shoots' and not ('/media/projects/jain-electroplast/01.webp' = any(media));
 
 update public.projects set showcase = true where slug in ('influencer-campaigns', 'event-coverage-highlights');
+
+-- Client voice note (Dec): real reels with sound instead of Instagram/YouTube embeds and silent loops
+update public.projects set videos = '{/media/projects/velvet/reel-1.mp4,/media/projects/velvet/reel-2.mp4,/media/projects/velvet/reel-3.mp4}', cover_image_url = coalesce(cover_image_url, '/media/projects/velvet/reel-1.webp'),
+  reels = array(select r from unnest(reels) r where r not like '%youtube%') where slug = 'velvet';
+update public.projects set videos = '{/media/projects/amalfi-infrastructures/reel-1.mp4,/media/projects/amalfi-infrastructures/reel-2.mp4}', cover_image_url = '/media/projects/amalfi-infrastructures/reel-1.webp',
+  reels = array(select r from unnest(reels) r where r not like '%youtube%') where slug = 'amalfi-infraventures';
+update public.projects set videos = array['/media/projects/kalcend-ai/reel-1.mp4','/media/projects/kalcend-ai/reel-2.mp4'] || videos,
+  reels = array(select r from unnest(reels) r where r not like '%youtube%') where slug = 'kalcend-ai' and not ('/media/projects/kalcend-ai/reel-1.mp4' = any(videos));
+update public.projects set videos = '{/media/projects/influencer-campaigns/reel-1.mp4,/media/projects/influencer-campaigns/reel-2.mp4,/media/projects/influencer-campaigns/reel-3.mp4}', cover_image_url = '/media/projects/influencer-campaigns/reel-1.webp',
+  reels = array(select r from unnest(reels) r where r not like '%youtube%') where slug = 'influencer-campaigns';
+update public.projects set videos = '{/media/projects/event-coverage-highlights/reel-1.mp4,/media/projects/event-coverage-highlights/reel-2.mp4,/media/projects/event-coverage-highlights/reel-3.mp4}', cover_image_url = '/media/projects/event-coverage-highlights/reel-1.webp',
+  reels = array(select r from unnest(reels) r where r not like '%youtube%') where slug = 'event-coverage-highlights';
+update public.projects set videos = '{/media/projects/event-coverage-highlights/reel-2.mp4,/media/projects/event-coverage-highlights/reel-1.mp4}', cover_image_url = '/media/projects/event-coverage-highlights/reel-2.webp' where slug = 'dlf-the-aureva';
+update public.projects set videos = '{/media/projects/sanmati-jewellers/reel-1.mp4,/media/projects/sanmati-jewellers/reel-2.mp4,/media/projects/sanmati-jewellers/reel-3.mp4,/media/projects/sanmati-jewellers/reel-4.mp4}' where slug = 'sanmati-jewellers';
+update public.projects set videos = '{/media/projects/rearco/reel-1.mp4,/media/projects/rearco/reel-2.mp4,/media/projects/rearco/reel-3.mp4,/media/projects/rearco/reel-4.mp4}' where slug = 'rearco';
+update public.projects set videos = '{/media/projects/grand-buses-india/reel-1.mp4,/media/projects/grand-buses-india/reel-2.mp4,/media/projects/grand-buses-india/reel-3.mp4}', card_video = true where slug = 'grand-buses-india';
+update public.projects set videos = array['/media/projects/green-vidyut/reel-1.mp4'] || videos where slug = 'green-vidyut' and not ('/media/projects/green-vidyut/reel-1.mp4' = any(videos));
+update public.projects set videos = '{/media/projects/jain-electroplast/video-1.mp4,/media/projects/jain-electroplast/video-2.mp4,/media/projects/jain-electroplast/video-3.mp4,/media/projects/jain-electroplast/video-4.mp4}' where slug = 'jain-electroplast';
+
+-- hero camera: videos only (photo-only brands drop out automatically)
+update public.projects set hero_order = null;
+update public.projects p set hero_order = o.n from (values ('velvet',1),('kalcend-ai',2),('rearco',3),('time-of-magazine-rearco',4),('grand-buses-india',5),('amalfi-infraventures',6)) as o(slug,n) where p.slug = o.slug;
+
+-- service hover media
+update public.services set media = '{/media/projects/event-coverage-highlights/reel-1.mp4,/media/projects/event-coverage-highlights/reel-2.mp4,/media/projects/time-of-magazine-rearco/video-1.mp4,/media/projects/event-coverage-highlights/reel-3.mp4}' where title = 'Event Coverage';
+update public.services set media = '{/media/projects/velvet/reel-2.mp4,/media/projects/kalcend-ai/reel-1.mp4,/media/projects/sanmati-jewellers/reel-1.mp4,/media/projects/grand-buses-india/reel-1.mp4}' where title = 'Performance Marketing';
+update public.services set media = '{/media/projects/influencer-campaigns/reel-1.mp4,/media/projects/influencer-campaigns/reel-3.mp4,/media/projects/influencer-campaigns/reel-2.mp4,/media/projects/kalcend-ai/video-1.mp4}' where title = 'Influencer Marketing';
+update public.services set media = '{/media/projects/rearco/reel-1.mp4,/media/projects/velvet/reel-1.mp4,/media/projects/sanmati-jewellers/reel-2.mp4,/media/projects/grand-buses-india/reel-2.mp4}' where title = 'Social Media Management';
+update public.services set media = '{/media/projects/amalfi-infrastructures/reel-1.mp4,/media/bts/03.mp4,/media/projects/green-vidyut/reel-1.mp4,/media/bts/01.mp4}' where title = 'Brand Campaigns';
+update public.site_settings set hero_heading = 'If your brand is worth millions, why does your content look ordinary?' where id = 1;
+
+update public.projects set logo_url = '/media/logos/dlf.webp' where slug = 'dlf-the-aureva';
+update public.projects set logo_url = '/media/logos/zomato.webp' where slug = 'zomato';
+-- these now play their real reels on the page, so the Instagram cards would only repeat them
+update public.projects set reels = '{}' where slug in ('rearco', 'grand-buses-india', 'sanmati-jewellers');

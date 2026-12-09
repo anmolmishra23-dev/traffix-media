@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, HeartBubble } from "@/components/icons";
-import { BtsWall } from "@/components/site/BtsWall";
+import { HeroScene } from "@/components/site/HeroScene";
 import { CtaBand } from "@/components/site/CtaBand";
 import { HeroViewfinder } from "@/components/site/HeroViewfinder";
 import { ProjectCard } from "@/components/site/ProjectCard";
@@ -27,7 +27,9 @@ export default async function HomePage() {
 
   const featured = (projects.filter((p) => p.featured).length ? projects.filter((p) => p.featured) : projects).slice(0, 9);
   // Headline: every sentence on its own line, the last one (the punchline) in maroon
-  const lines = (settings.hero_heading ?? "Be seen. Be known.").split(/(?<=[.?!])\s+/).filter(Boolean);
+  const lines = (settings.hero_heading ?? "Be seen. Be known.").split(/(?<=[.?!,])\s+/).filter(Boolean);
+  // three of the brand's own posts float in the 3D scene
+  const heroPosts = [...new Set(projects.filter((p) => p.featured && p.gallery.length).map((p) => p.gallery[0]))].slice(0, 3);
   const brands = settings.stat_brands || `${projects.length}+`;
   const industries = settings.stat_industries || `${groups.length}+`;
 
@@ -44,9 +46,12 @@ export default async function HomePage() {
       {/* colour panel over a drifting wall of behind-the-scenes clips; the light follows the cursor and changes colour */}
       <section className="px-3 pt-2 md:px-5">
         <div className="relative isolate overflow-hidden rounded-[2rem] bg-maroon-deep px-5 pt-12 pb-20 text-cream md:rounded-[2.5rem] md:px-8 md:pt-20 md:pb-28">
-          <BtsWall clips={settings.hero_videos ?? []} className="-z-20 opacity-55" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-maroon-deep/75 lg:bg-transparent lg:bg-gradient-to-r lg:from-maroon-deep lg:via-maroon-deep/85 lg:to-maroon-deep/35" />
+          {/* floating 3D creative kit (drag it, it follows the cursor) over a slow colour light */}
+          <div aria-hidden="true" className="absolute inset-0 -z-20 bg-gradient-to-br from-maroon via-maroon-deep to-[#24070b]" />
           <Spotlight className="-z-10" />
+          <div className="pointer-events-none absolute inset-0 -z-10 opacity-40 lg:z-20 lg:opacity-100">
+            <HeroScene posts={heroPosts} />
+          </div>
           <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 lg:grid-cols-[1.5fr_1fr]">
             <div>
               <Reveal>
@@ -55,7 +60,7 @@ export default async function HomePage() {
                 </p>
               </Reveal>
               <Reveal delay={80}>
-                <h1 className="font-display mt-7 text-[clamp(2.5rem,5.2vw,4.6rem)] leading-[0.95] font-black tracking-[-0.03em] text-balance uppercase">
+                <h1 className="font-display mt-7 text-[clamp(2.05rem,4.1vw,3.7rem)] leading-[0.98] font-black tracking-[-0.03em] text-balance uppercase">
                   {lines.map((line, i) => (
                     <span key={i} className={i === lines.length - 1 && lines.length > 1 ? "mt-2 block text-[#f0b9bf]" : "block"}>
                       {line}

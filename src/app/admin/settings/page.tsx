@@ -103,7 +103,7 @@ export default function SettingsAdmin() {
         <form key={JSON.stringify(s)} onSubmit={onSubmit} className="space-y-6">
           <Card className="space-y-5">
             <h2 className="font-semibold">Home page</h2>
-            <Field label="Main headline" hint="Each sentence goes on its own line. The last one is shown in maroon.">
+            <Field label="Main headline" hint="Each sentence (or part after a comma) goes on its own line. The last one is shown highlighted.">
               <input name="hero_heading" defaultValue={s.hero_heading ?? ""} className={inputClass} />
             </Field>
             <Field label="Intro text">
