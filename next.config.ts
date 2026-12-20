@@ -21,8 +21,9 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    // Static hosting has no image optimizer, so images are served as uploaded.
-    unoptimized: isStaticExport,
+    // Every image is already a compressed WebP (the admin converts uploads too), so they are served as-is:
+    // no image-optimisation quota to run out of on Vercel, and the same behaviour on GitHub Pages.
+    unoptimized: true,
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }],
   },
 };
