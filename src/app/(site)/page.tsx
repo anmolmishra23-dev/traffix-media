@@ -8,7 +8,6 @@ import { HeroViewfinder } from "@/components/site/HeroViewfinder";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { Reveal } from "@/components/site/Reveal";
 import { ServiceTile } from "@/components/site/ServiceTile";
-import { Sparkles } from "@/components/site/Sparkles";
 import { Spotlight } from "@/components/site/Spotlight";
 import { TestimonialSlider } from "@/components/site/TestimonialSlider";
 import { getProjects, getProjectsByCategory, getServices, getSettings, getTestimonials } from "@/lib/data";
@@ -50,7 +49,6 @@ export default async function HomePage() {
           {/* floating 3D creative kit (drag it, it follows the cursor) over a slow colour light */}
           <div aria-hidden="true" className="absolute inset-0 -z-20 bg-gradient-to-br from-maroon via-maroon-deep to-[#24070b]" />
           <Spotlight className="-z-10" />
-          <Sparkles count={18} seed={1} className="-z-10" />
           <div className="pointer-events-none absolute inset-0 -z-10 opacity-40 lg:z-20 lg:opacity-100">
             <HeroScene posts={heroPosts} />
           </div>
@@ -157,7 +155,6 @@ export default async function HomePage() {
             <div className="absolute -top-40 -left-40 size-[560px] rounded-full bg-maroon-2/40 blur-3xl" />
             <div className="absolute -right-32 -bottom-48 size-[520px] rounded-full bg-maroon/60 blur-3xl" />
           </div>
-          <Sparkles count={12} seed={5} />
           <div className="relative mx-auto max-w-7xl">
             <TestimonialSlider
               items={testimonials.map((t) => {
@@ -210,7 +207,6 @@ export default async function HomePage() {
         {/* slow-moving colour behind the list, plus a light that follows the cursor */}
         <div aria-hidden="true" className="aurora pointer-events-none absolute inset-0 -z-10" />
         <Spotlight className="-z-10 opacity-70" />
-        <Sparkles count={16} seed={3} className="-z-10" />
         <div className="mx-auto max-w-7xl">
           <Reveal className="grid grid-cols-1 gap-6 md:grid-cols-2 md:items-end">
             <div>

@@ -3,7 +3,6 @@ import { ArrowUpRight } from "@/components/icons";
 import { getSettings } from "@/lib/data";
 import { cn, posterFor } from "@/lib/utils";
 import { AutoVideo } from "./AutoVideo";
-import { Sparkles } from "./Sparkles";
 
 // "Ready to be seen?" — set against a wall of showreel clips (Site settings → showreel videos).
 export async function CtaBand() {
@@ -33,7 +32,6 @@ export async function CtaBand() {
         <div className="absolute inset-0 bg-gradient-to-r from-maroon-deep via-maroon-deep/90 to-maroon-deep/20" />
         <div className="absolute inset-0 bg-gradient-to-t from-maroon-deep/70 via-transparent to-maroon-deep/40 md:hidden" />
 
-        <Sparkles count={14} seed={9} />
         <div className="relative px-6 py-16 md:max-w-[58%] md:px-16 md:py-24">
           <p className="flex items-center gap-2 font-mono text-xs tracking-[0.2em] text-cream/70 uppercase">
             <span className="size-2 animate-pulse rounded-full bg-[#ff3b3b]" /> Got a brand to grow?

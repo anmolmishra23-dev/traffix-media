@@ -6,7 +6,6 @@ import { AutoVideo } from "@/components/site/AutoVideo";
 import { BtsWall } from "@/components/site/BtsWall";
 import { CtaBand } from "@/components/site/CtaBand";
 import { Reveal } from "@/components/site/Reveal";
-import { Sparkles } from "@/components/site/Sparkles";
 import { Spotlight } from "@/components/site/Spotlight";
 import { getAboutSections, getHighlights, getProjects, getServices, getSettings, getTeam } from "@/lib/data";
 import { breadcrumbs, graph, organization, webPage } from "@/lib/seo";
@@ -158,7 +157,6 @@ export default async function AboutPage() {
           )}
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-maroon via-maroon/60 to-maroon-deep" />
           <Spotlight className="-z-10" />
-          <Sparkles count={16} seed={13} className="-z-10" />
           <div className="relative mx-auto max-w-4xl text-center">
             <Reveal>
               <p className="font-mono text-xs tracking-[0.2em] text-[#f0b9bf] uppercase">{vision.title}</p>
@@ -225,7 +223,6 @@ export default async function AboutPage() {
       <section className="relative isolate overflow-hidden bg-ink px-5 py-20 text-cream md:px-8 md:py-24">
         <div aria-hidden="true" className="aurora pointer-events-none absolute inset-0 -z-10" />
         <Spotlight className="-z-10 opacity-70" />
-        <Sparkles count={14} seed={11} className="-z-10" />
         <div className="mx-auto max-w-7xl">
           <Reveal>
             <h2 className="font-display text-3xl font-black tracking-tight uppercase md:text-5xl">Brands that <span className="accent shimmer-gold">trust us</span></h2>

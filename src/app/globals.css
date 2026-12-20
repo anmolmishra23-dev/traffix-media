@@ -156,13 +156,6 @@ body:has(#main)::after {
 }
 .btn-gold:hover::after { transform: translateX(120%); }
 
-/* Twinkling sparkles (Sparkles.tsx) */
-.twinkle { animation: twinkle 3.2s ease-in-out infinite; }
-@keyframes twinkle {
-  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1) rotate(45deg); }
-}
-
 /* Slow-moving colour clouds for dark sections */
 .aurora {
   background:
@@ -200,8 +193,7 @@ body:has(#main)::after {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .spotlight, .wall-drift, .wa-pulse, .aurora, .shimmer-gold, .shimmer-maroon, .twinkle { animation: none !important; }
-  .twinkle { opacity: 0.7; }
+  .spotlight, .wall-drift, .wa-pulse, .aurora, .shimmer-gold, .shimmer-maroon { animation: none !important; }
   .reveal, .reveal.reveal-armed { animation: none; opacity: 1; transform: none; transition: none; }
   .animate-marquee, .animate-float, .animate-scene { animation: none !important; }
 }
