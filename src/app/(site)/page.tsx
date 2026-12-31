@@ -12,7 +12,7 @@ import { Spotlight } from "@/components/site/Spotlight";
 import { TestimonialSlider } from "@/components/site/TestimonialSlider";
 import { getProjects, getProjectsByCategory, getServices, getSettings, getTestimonials } from "@/lib/data";
 import { DEFAULT_TITLE, graph, organization, webPage, website } from "@/lib/seo";
-import { cn, coverOf, mediaUrl } from "@/lib/utils";
+import { cn, coverOf, hasMedia, mediaUrl } from "@/lib/utils";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -25,7 +25,9 @@ export default async function HomePage() {
     getTestimonials(),
   ]);
 
-  const featured = (projects.filter((p) => p.featured).length ? projects.filter((p) => p.featured) : projects).slice(0, 9);
+  // only brands with something to watch or look at get a card (no empty logo-only cards)
+  const withMedia = projects.filter(hasMedia);
+  const featured = (withMedia.filter((p) => p.featured).length ? withMedia.filter((p) => p.featured) : withMedia).slice(0, 9);
   // Headline: every sentence on its own line, the last one (the punchline) in maroon
   const lines = (settings.hero_heading ?? "Be seen. Be known.").split(/(?<=[.?!,])\s+/).filter(Boolean);
   // three of the brand's own posts float in the 3D scene
@@ -167,7 +169,7 @@ export default async function HomePage() {
                   company: t.company,
                   logo: p?.logo_url ?? null,
                   cover: p?.cover_image_url ?? null,
-                  slug: p?.slug ?? null,
+                  slug: p && hasMedia(p) ? p.slug : null,
                 };
               })}
             />
@@ -228,7 +230,7 @@ export default async function HomePage() {
               return (
               <Reveal as="li" key={category.id} delay={Math.min(i, 4) * 40}>
                 <Link
-                  href={`/work#${category.slug}`}
+                  href={items.some(hasMedia) ? `/work#${category.slug}` : "/work"}
                   className="group relative grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-2 border-b border-cream/10 px-3 py-6 transition-colors duration-300 hover:border-transparent hover:bg-maroon md:grid-cols-[5rem_1.1fr_1.6fr_auto] md:gap-4 md:rounded-2xl md:px-6 md:py-8 lg:pr-48"
                 >
                   {/* their work pops up on hover */}

@@ -53,13 +53,32 @@ export function telUrl(phone: string | null) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
 
-/** Turns a YouTube, Vimeo or Instagram link into an embeddable URL. */
-/** Instagram links are kept in the admin but never shown: Instagram's pages carry likes and its own UI. */
 export const isInstagram = (url: string | null) => Boolean(url && /(^|\.)instagram\.com\//i.test(url.replace(/^https?:\/\//, "")));
 
-/** Reel links that play on the site itself (YouTube / Vimeo), in order. */
-export const onSiteReels = (urls: string[] | null | undefined) => (urls ?? []).filter((u) => !isInstagram(u));
+/**
+ * Reel links that play on the project page (Instagram, YouTube, Vimeo), in order.
+ * An Instagram link pasted as the "main video" is a reel too (Instagram reels are vertical).
+ */
+export const reelLinks = (p: { reels?: string[] | null; video_url?: string | null }) =>
+  [...new Set([...(isInstagram(p.video_url ?? null) ? [p.video_url!] : []), ...(p.reels ?? [])])].filter((u) => toEmbedUrl(u));
 
+/** The one big landscape video at the top of a project page (YouTube / Vimeo link), if any. */
+export const mainVideo = (p: { video_url?: string | null }) => (isInstagram(p.video_url ?? null) ? null : toEmbedUrl(p.video_url ?? null));
+
+/** Something that actually shows on the site: an uploaded video, a photo, or a YouTube/Vimeo link. */
+export const hasMedia = (p: {
+  cover_image_url: string | null;
+  gallery?: string[];
+  videos?: string[];
+  reels?: string[] | null;
+  video_url?: string | null;
+}) => Boolean(coverOf(p) || p.videos?.length || reelLinks(p).length || mainVideo(p));
+
+/** Photos for a card slideshow: the cover first, then the gallery, no repeats. */
+export const slidesOf = (p: { cover_image_url: string | null; gallery?: string[] }, max = 6) =>
+  [...new Set([p.cover_image_url, ...(p.gallery ?? [])].filter((x): x is string => Boolean(x)))].slice(0, max);
+
+/** Turns a YouTube, Vimeo or Instagram link into an embeddable URL. */
 export function toEmbedUrl(url: string | null): { src: string; vertical: boolean } | null {
   if (!url) return null;
   try {

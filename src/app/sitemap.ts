@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getProjects } from "@/lib/data";
 import { absoluteUrl } from "@/lib/seo";
-import { SITE_URL, coverOf } from "@/lib/utils";
+import { SITE_URL, coverOf, hasMedia } from "@/lib/utils";
 
 export const dynamic = "force-static";
 
@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/work`, lastModified: siteUpdated, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/contact`, changeFrequency: "yearly", priority: 0.7 },
-    ...projects.map((p) => {
+    ...projects.filter(hasMedia).map((p) => {
       const images = [coverOf(p), ...p.gallery].filter((src): src is string => Boolean(src));
       return {
         url: `${SITE_URL}/work/${p.slug}`,

@@ -12,8 +12,9 @@ import { ORG_ID, breadcrumbs, graph } from "@/lib/seo";
 import { ReelVideo } from "@/components/site/ReelVideo";
 import { SlideRail } from "@/components/site/SlideRail";
 import { YouTubeReel } from "@/components/site/YouTubeReel";
+import { InstagramReel } from "@/components/site/InstagramReel";
 import { getProjectBySlug, getProjects } from "@/lib/data";
-import { SITE_NAME, SITE_URL, cn, coverOf, initials, isInstagram, mediaUrl, onSiteReels, posterFor, toEmbedUrl } from "@/lib/utils";
+import { SITE_NAME, SITE_URL, cn, coverOf, hasMedia, initials, isInstagram, mainVideo, mediaUrl, posterFor, reelLinks, toEmbedUrl } from "@/lib/utils";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -44,6 +45,8 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
     title,
     description,
     alternates: { canonical: `/work/${project.slug}` },
+    // a brand with nothing on its page yet stays out of Google until media is added
+    ...(hasMedia(project) ? {} : { robots: { index: false, follow: true } }),
     openGraph: { type: "article", title: `${title} | ${SITE_NAME}`, description, url: `/work/${project.slug}`, images: [{ url: absolute(image), alt: project.title }] },
     twitter: { card: "summary_large_image", title: `${title} | ${SITE_NAME}`, description, images: [absolute(image)] },
   };
@@ -54,11 +57,10 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
   const [project, all] = await Promise.all([getProjectBySlug(slug), getProjects()]);
   if (!project) notFound();
 
-  const embed = isInstagram(project.video_url) ? null : toEmbedUrl(project.video_url);
-  const hasMedia = (p: Project) => Boolean(coverOf(p) || p.videos.length || onSiteReels(p.reels).length);
+  const embed = mainVideo(project);
   const related = all
     .filter((p) => p.id !== project.id && p.category_id === project.category_id)
-    .sort((a, b) => Number(hasMedia(b)) - Number(hasMedia(a)))
+    .filter(hasMedia)
     .slice(0, 3);
 
   // Creatives = cover + gallery (a cover that is only a video poster is not a creative)
@@ -68,15 +70,15 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
     ...project.gallery,
   ];
   const videos = project.videos;
-  // YouTube / Vimeo reels (Admin → project → Reels). Instagram links are never shown (likes, Instagram UI).
-  const reels = onSiteReels(project.reels).map((url) => ({ url, embed: toEmbedUrl(url) })).filter((r) => r.embed);
+  // Reel links from the admin (Instagram, YouTube, Vimeo), then uploaded clips
+  const reels = reelLinks(project).map((url) => ({ url, embed: toEmbedUrl(url)! }));
   const reelCount = videos.length + reels.length;
 
   // Next case study (prefer ones that have media)
   const others = all.filter((p) => p.id !== project.id);
   const pos = all.findIndex((p) => p.id === project.id);
   const next =
-    [...all.slice(pos + 1), ...all.slice(0, pos)].find((p) => coverOf(p) || p.videos.length) ?? others[0] ?? null;
+    [...all.slice(pos + 1), ...all.slice(0, pos)].find((p) => !p.showcase && hasMedia(p)) ?? others[0] ?? null;
 
   const facts = [
     project.category && { value: project.category.name, label: "Industry", small: true },
@@ -215,24 +217,30 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
               <p className="max-w-sm text-cream/60">Short-form video made by Traffix Media for {project.title}. Tap a reel to watch it with sound.</p>
             </Reveal>
             <ul className="mt-14 flex snap-x snap-mandatory items-start gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:[&>li:first-child]:ml-auto md:[&>li:last-child]:mr-auto">
-              {reels.map(({ url, embed }, i) => (
-                <Reveal as="li" key={url} delay={i * 100} className="w-[62vw] max-w-[280px] shrink-0 snap-center sm:w-[240px]">
-                  <Phone>
-                    {embed!.src.includes("youtube.com/embed/") ? (
-                      <YouTubeReel id={embed!.src.split("/embed/")[1]} title={`${project.title} reel ${i + 1}`} />
-                    ) : (
-                      <iframe
-                        src={embed!.src}
-                        title={`${project.title} reel ${i + 1}`}
-                        loading="lazy"
-                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                        allowFullScreen
-                        className="h-full w-full"
-                      />
-                    )}
-                  </Phone>
-                </Reveal>
-              ))}
+              {reels.map(({ url, embed }, i) =>
+                isInstagram(url) ? (
+                  <Reveal as="li" key={url} delay={i * 100} className="w-[min(84vw,340px)] shrink-0 snap-center">
+                    <InstagramReel url={url} title={project.title} />
+                  </Reveal>
+                ) : (
+                  <Reveal as="li" key={url} delay={i * 100} className="w-[62vw] max-w-[280px] shrink-0 snap-center sm:w-[240px]">
+                    <Phone>
+                      {embed.src.includes("youtube.com/embed/") ? (
+                        <YouTubeReel id={embed.src.split("/embed/")[1]} title={`${project.title} reel ${i + 1}`} />
+                      ) : (
+                        <iframe
+                          src={embed.src}
+                          title={`${project.title} reel ${i + 1}`}
+                          loading="lazy"
+                          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                          allowFullScreen
+                          className="h-full w-full"
+                        />
+                      )}
+                    </Phone>
+                  </Reveal>
+                ),
+              )}
               {videos.map((src, i) => (
                 <Reveal as="li" key={src} delay={(reels.length + i) * 100} className="w-[62vw] max-w-[280px] shrink-0 snap-center sm:w-[240px]">
                   <Phone>

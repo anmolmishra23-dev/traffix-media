@@ -6,7 +6,7 @@ import { useAdmin } from "@/components/admin/AdminApp";
 import { useLoad } from "@/components/admin/hooks";
 import { Badge, Flash, Loading, PageHeader } from "@/components/admin/ui";
 import type { Project } from "@/lib/types";
-import { mediaUrl } from "@/lib/utils";
+import { hasMedia, mainVideo, mediaUrl, reelLinks } from "@/lib/utils";
 
 export default function ProjectsAdmin() {
   const { db } = useAdmin();
@@ -52,7 +52,8 @@ export default function ProjectsAdmin() {
                   <div className="hidden gap-1.5 sm:flex">
                     {p.featured && <Badge tone="maroon">Featured</Badge>}
                     {p.hero_order != null && <Badge tone="maroon">{`Camera #${p.hero_order}`}</Badge>}
-                    {(p.video_url || p.videos.length > 0) && <Badge>Video</Badge>}
+                    {(p.videos.length > 0 || reelLinks(p).length > 0 || mainVideo(p)) && <Badge>Video</Badge>}
+                    {!hasMedia(p) && <Badge tone="amber">No media: hidden from cards</Badge>}
                     {!p.published && <Badge tone="amber">Hidden</Badge>}
                   </div>
                   <span className="text-zinc-400">→</span>

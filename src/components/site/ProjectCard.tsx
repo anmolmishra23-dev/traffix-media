@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/lib/types";
-import { cn, coverOf, initials, isInstagram, mediaUrl, onSiteReels } from "@/lib/utils";
+import { cn, coverOf, initials, mainVideo, mediaUrl, reelLinks, slidesOf } from "@/lib/utils";
 import { ArrowUpRight, HeartBubble, PlayIcon } from "@/components/icons";
 import { AutoVideo } from "./AutoVideo";
+import { CardSlides } from "./CardSlides";
 
 const tones = [
   "bg-maroon text-cream",
@@ -48,13 +49,13 @@ export function ProjectCard({
           </>
         ) : hasImage ? (
           <>
-            <Image
-              src={mediaUrl(cover!)}
-              alt={`${project.title} — ${project.category?.name ?? "project"} by Traffix Media`}
-              fill
-              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              className="object-cover transition duration-700 group-hover:scale-105"
-            />
+            <div className="absolute inset-0 transition duration-700 group-hover:scale-105">
+              <CardSlides
+                images={slidesOf(project).length ? slidesOf(project) : [cover!]}
+                alt={`${project.title}: ${project.category?.name ?? "project"} by Traffix Media`}
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              />
+            </div>
             <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-ink/0" />
           </>
         ) : (
@@ -79,7 +80,7 @@ export function ProjectCard({
           </div>
         )}
 
-        {((project.video_url && !isInstagram(project.video_url)) || project.videos?.length > 0 || onSiteReels(project.reels).length > 0) && (
+        {(mainVideo(project) || project.videos?.length > 0 || reelLinks(project).length > 0) && (
           <span className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-cream/90 px-3 py-1 text-xs font-semibold text-maroon">
             <PlayIcon className="size-3" /> Video
           </span>

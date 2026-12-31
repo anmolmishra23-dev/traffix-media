@@ -4,6 +4,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { WorkGrid } from "@/components/site/WorkGrid";
 import { getCategories, getProjects, getSettings } from "@/lib/data";
 import { breadcrumbs, graph, projectList, webPage } from "@/lib/seo";
+import { hasMedia } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Our Work: Brand Films, Reels & Campaigns",
@@ -15,7 +16,9 @@ export const metadata: Metadata = {
 export default async function WorkPage() {
   const [categories, projects, settings] = await Promise.all([getCategories(), getProjects(), getSettings()]);
 
-  const brands = projects.filter((p) => !p.showcase);
+  // brands appear here once they have a video, reel or photo (no empty logo-only cards)
+  const shown = projects.filter(hasMedia);
+  const brands = shown.filter((p) => !p.showcase);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph(webPage("CollectionPage", "/work", "Our Work | Traffix Media"), breadcrumbs([["Work", "/work"]]), projectList(brands)) }} />
@@ -32,7 +35,7 @@ export default async function WorkPage() {
             </p>
           </Reveal>
           <Reveal delay={120} className="mt-12">
-            <WorkGrid categories={categories} projects={projects} />
+            <WorkGrid categories={categories} projects={shown} />
           </Reveal>
         </div>
       </section>

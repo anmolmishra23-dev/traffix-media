@@ -9,7 +9,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { Spotlight } from "@/components/site/Spotlight";
 import { getAboutSections, getHighlights, getProjects, getServices, getSettings, getTeam } from "@/lib/data";
 import { breadcrumbs, graph, organization, webPage } from "@/lib/seo";
-import { cn, initials, mediaUrl, posterFor } from "@/lib/utils";
+import { cn, hasMedia, initials, mediaUrl, posterFor } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
@@ -228,12 +228,9 @@ export default async function AboutPage() {
             <h2 className="font-display text-3xl font-black tracking-tight uppercase md:text-5xl">Brands that <span className="accent shimmer-gold">trust us</span></h2>
           </Reveal>
           <ul className="mt-10 flex flex-wrap items-center gap-3">
-            {projects.filter((p) => !p.showcase).map((p) => (
-              <li key={p.id}>
-                <Link
-                  href={`/work/${p.slug}`}
-                  className="group flex h-14 items-center gap-3 rounded-full border border-cream/15 bg-ink/40 px-5 text-cream/85 backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:border-cream hover:bg-cream hover:text-maroon"
-                >
+            {projects.filter((p) => !p.showcase).map((p) => {
+              const chip = (
+                <>
                   {p.logo_url && (
                     <Image
                       src={mediaUrl(p.logo_url)}
@@ -244,9 +241,25 @@ export default async function AboutPage() {
                     />
                   )}
                   <span className="font-medium">{p.title}</span>
-                </Link>
-              </li>
-            ))}
+                </>
+              );
+              const base = "flex h-14 items-center gap-3 rounded-full border border-cream/15 bg-ink/40 px-5 text-cream/85 backdrop-blur-sm";
+              return (
+                <li key={p.id}>
+                  {/* only brands with work to show link to a page; the rest are a plain chip */}
+                  {hasMedia(p) ? (
+                    <Link
+                      href={`/work/${p.slug}`}
+                      className={cn(base, "group transition duration-300 hover:-translate-y-0.5 hover:border-cream hover:bg-cream hover:text-maroon")}
+                    >
+                      {chip}
+                    </Link>
+                  ) : (
+                    <span className={base}>{chip}</span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>
